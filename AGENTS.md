@@ -28,3 +28,7 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+## Berita Meteor
+- News content and shorts are static data in src/lib/news.ts (no backend yet) — simplest until an editor/CMS is requested.
+- Ad placements use the shared AdSlot component so brands can be swapped in one place.
