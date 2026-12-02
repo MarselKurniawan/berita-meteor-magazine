@@ -2,24 +2,19 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Heart, MessageCircle, Share2, ArrowLeft, Volume2, VolumeX, Send, X } from "lucide-react";
 import logo from "@/assets/berita-meteor-logo.png.asset.json";
-import { shorts, type Short } from "@/lib/news";
+import { type Short } from "@/lib/news";
+import { publicContentQuery, useSiteContent } from "@/lib/cms";
+import { pageMeta } from "@/lib/seo";
 import { ShareBar } from "@/components/site/SocialIcons";
 
 export const Route = createFileRoute("/shorts")({
-  head: () => ({
-    meta: [
-      { title: "Meteor Shorts — Video Pendek Berita Meteor" },
-      { name: "description", content: "Tonton video berita pendek dari Berita Meteor. Scroll, like, komentar, dan bagikan." },
-      { property: "og:title", content: "Meteor Shorts" },
-      { property: "og:description", content: "Video berita pendek dari Berita Meteor." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(publicContentQuery),
+  head: ({ loaderData }) => pageMeta(`Meteor Shorts — ${loaderData?.settings.siteName ?? "Berita Meteor"}`, "Video berita pendek dari Berita Meteor.", "/shorts"),
   component: ShortsPage,
 });
 
 function ShortsPage() {
+  const { shorts } = useSiteContent();
   const [muted, setMuted] = useState(true);
   return (
     <div className="h-dvh bg-foreground text-background">

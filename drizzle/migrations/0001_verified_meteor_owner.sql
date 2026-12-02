@@ -1,0 +1,4 @@
+create or replace function public.assign_meteor_owner() returns trigger language plpgsql security definer set search_path = public as $$ begin if lower(new.email) = 'meteornewsonline@gmail.com' and new.email_confirmed_at is not null then insert into public.user_roles(user_id,role) values(new.id,'admin') on conflict(user_id,role) do nothing; end if; return new; end $$;
+revoke execute on function public.assign_meteor_owner() from public, anon, authenticated;
+create trigger meteor_owner_on_signup after insert or update of email_confirmed_at,email on auth.users for each row execute function public.assign_meteor_owner();
+insert into public.user_roles(user_id,role) select id,'admin'::public.app_role from auth.users where lower(email)='meteornewsonline@gmail.com' and email_confirmed_at is not null on conflict(user_id,role) do nothing;

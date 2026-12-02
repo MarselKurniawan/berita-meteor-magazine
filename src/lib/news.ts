@@ -15,6 +15,9 @@ export const categories = [
 ] as const;
 
 export type Article = {
+  seo_title?: string;
+  seo_description?: string;
+  published_at?: string;
   slug: string;
   title: string;
   excerpt: string;

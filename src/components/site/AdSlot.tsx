@@ -1,12 +1,9 @@
-export function AdSlot({ size = "leaderboard", className = "" }: { size?: "leaderboard" | "rectangle" | "skyscraper"; className?: string }) {
-  const dims = { leaderboard: "970 × 90", rectangle: "300 × 250", skyscraper: "300 × 600" }[size];
-  const h = { leaderboard: "h-24", rectangle: "h-[250px]", skyscraper: "h-[600px]" }[size];
-  return (
-    <aside aria-label="Ruang iklan" className={`relative flex ${h} w-full flex-col items-center justify-center gap-1 overflow-hidden rounded-md border border-dashed border-primary/40 bg-ad text-center ${className}`}>
-      <span className="absolute left-2 top-1.5 text-[10px] font-semibold uppercase tracking-[0.2em] text-muted-foreground">Iklan</span>
-      <p className="font-display text-lg font-bold text-foreground">Ruang Iklan Tersedia</p>
-      <p className="text-xs text-muted-foreground">{dims} px · Pasang brand Anda di sini</p>
-      <a href="mailto:meteornewsonline@gmail.com?subject=Pasang%20Iklan" className="mt-1 text-xs font-semibold text-primary underline-offset-2 hover:underline">Hubungi tim iklan →</a>
-    </aside>
-  );
+import { ArrowUpRight, Sparkles } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { useSiteContent } from '@/lib/cms';
+import kuliner from '@/assets/kuliner.jpg.asset.json';
+export function AdSlot({size='leaderboard',className=''}:{size?:'leaderboard'|'rectangle'|'skyscraper';className?:string}) {
+ const { settings }=useSiteContent();const ad=settings.ads; if(!ad.enabled)return null;
+ const banner=size==='leaderboard';const tall=size==='skyscraper';
+ return <aside aria-label="Ruang iklan" className={`overflow-hidden rounded-md border border-border ${className}`}><div className="flex items-center justify-between bg-muted px-3 py-1 text-[9px] font-semibold uppercase text-muted-foreground"><span>Iklan · Meteor Partner</span><span>{ad.image?'Sponsored':'Contoh penempatan'}</span></div><div className={`ad-campaign relative flex overflow-hidden text-campaign-foreground ${banner?'min-h-32 items-center':'min-h-[250px] items-end'} ${tall?'min-h-[480px]':''}`}><img src={ad.image||kuliner.url} alt={ad.image?ad.brand:''} loading="lazy" className={`absolute object-cover ${banner?'inset-y-0 right-0 h-full w-2/5 opacity-40':'inset-0 h-full w-full opacity-30'}`}/><div className={`relative z-10 w-full ${banner?'flex flex-wrap items-center justify-between gap-4 px-5 py-5 sm:px-8':'p-6'}`}><div className={banner?'max-w-[65%]':'max-w-xs'}><p className="flex items-center gap-2 text-[10px] font-bold text-campaign-accent"><Sparkles className="size-3"/>{ad.brand}</p><h3 className={`mt-2 font-bold leading-tight ${banner?'text-xl sm:text-2xl':'text-3xl'}`}>{ad.headline}</h3><p className={`mt-2 text-xs leading-relaxed opacity-75 ${banner?'hidden sm:block':''}`}>{ad.description}</p></div><Button variant="outline" asChild className={`border-campaign-foreground/30 bg-campaign text-campaign-foreground hover:bg-campaign-foreground hover:text-campaign ${banner?'':'mt-5'}`}><a href={ad.href} target={ad.href.startsWith('https:')?'_blank':undefined} rel="noreferrer">{ad.cta}<ArrowUpRight/></a></Button></div></div></aside>;
 }

@@ -8,8 +8,12 @@ import {
   Scripts,
   type ErrorComponentProps,
 } from "@tanstack/react-router";
-import { useEffect, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 
+import type { User } from "@supabase/supabase-js";
+import { supabase } from "@/integrations/supabase/client";
+import { AuthContext } from "@/lib/auth";
+import { publicContentQuery } from "@/lib/cms";
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
 
@@ -74,6 +78,7 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
 }
 
 export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()({
+  loader: ({ context }) => context.queryClient.ensureQueryData(publicContentQuery),
   head: () => ({
     // Replace these placeholders with the app's name and description when first building the app.
     // Each content route, / included, must still set its own head(). Never add og:image or
@@ -83,12 +88,12 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
       { name: "viewport", content: "width=device-width, initial-scale=1" },
       { title: "Berita Meteor" },
       { name: "description", content: "Portal berita terkini, tajam dan terpercaya." },
-      { name: "author", content: "Lovable" },
+      { name: "author", content: "Berita Meteor" },
       { property: "og:title", content: "Berita Meteor" },
       { property: "og:description", content: "Portal berita terkini, tajam dan terpercaya." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
-      { name: "twitter:site", content: "@Lovable" },
+      { name: "twitter:site", content: "@beritameteor" },
     ],
     links: [
       {
@@ -96,8 +101,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "icon", href: "/favicon.png", type: "image/png" },
-      { rel: "preconnect", href: "https://fonts.googleapis.com" },
-      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@700;900&display=swap" },
+      { rel: "preload", href: "/fonts/InterDisplay-Regular.woff2", as: "font", type: "font/woff2", crossOrigin: "anonymous" },
     ],
   }),
   shellComponent: RootShell,
@@ -122,11 +126,26 @@ function RootShell({ children }: { children: ReactNode }) {
 
 function RootComponent() {
   const { queryClient } = Route.useRouteContext();
+  const router = useRouter();
+  const [user, setUser] = useState<User | null>(null);
+  const [loading, setLoading] = useState(true);
+  useEffect(() => {
+    let active = true;
+    const { data: listener } = supabase.auth.onAuthStateChange((event, session) => {
+      if (event === "INITIAL_SESSION") { if(active) {setUser(session?.user ?? null);setLoading(false);} return; }
+      if (event !== "SIGNED_IN" && event !== "SIGNED_OUT" && event !== "USER_UPDATED") return;
+      if(active) {setUser(session?.user ?? null);setLoading(false);}
+      router.invalidate();
+      if(event !== "SIGNED_OUT") queryClient.invalidateQueries();
+    });
+    supabase.auth.getUser().then(({data}) => {if(active) {setUser(data.user);setLoading(false);}}).catch(()=>{if(active)setLoading(false);});
+    return () => {active=false;listener.subscription.unsubscribe();};
+  }, [router,queryClient]);
 
   return (
     <QueryClientProvider client={queryClient}>
       {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
-      <Outlet />
+      <AuthContext.Provider value={{user,loading}}><Outlet /></AuthContext.Provider>
     </QueryClientProvider>
   );
 }

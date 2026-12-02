@@ -30,5 +30,8 @@ use the editor.
 <!-- LOVABLE:END -->
 
 ## Berita Meteor
-- News content and shorts are static data in src/lib/news.ts (no backend yet) — simplest until an editor/CMS is requested.
+- Articles, Shorts, and public site settings are stored in Cloud; public loaders share a bounded query and admin writes require a server-validated role, so drafts and configuration cannot be edited by readers.
+- Store uploaded media as private bucket references and resolve signed URLs for published content, so unpublished media stays protected.
+- Keep one root auth subscriber and a client-only authenticated layout, so refresh and sign-out preserve secure session boundaries.
+- Use leaf metadata from CMS settings and per-article SEO fields, so saved editorial changes also reach search previews.
 - Ad placements use the shared AdSlot component so brands can be swapped in one place.

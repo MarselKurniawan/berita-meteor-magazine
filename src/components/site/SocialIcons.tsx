@@ -1,4 +1,6 @@
 import type { SVGProps } from "react";
+import { AtSign, Globe } from "lucide-react";
+import { useSiteContent } from "@/lib/cms";
 type P = SVGProps<SVGSVGElement>;
 const S = (d: string) => (p: P) => (<svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...p}><path d={d} /></svg>);
 export const FacebookIcon = S("M14 9h3V5h-3c-2.8 0-4 1.7-4 4v2H7v4h3v9h4v-9h3l1-4h-4V9.5c0-.3.2-.5.5-.5z");
@@ -18,7 +20,14 @@ export const brandSocials = [
   { name: "X", href: "https://x.com/beritameteor", Icon: XIcon },
 ];
 
+export function useBrandSocials() {
+  const { settings } = useSiteContent();
+  const icons: Record<string, (p: P) => React.ReactNode> = {instagram: InstagramIcon, tiktok:TiktokIcon, youtube:YoutubeIcon, facebook:FacebookIcon, x:XIcon, twitter:XIcon, threads:AtSign, whatsapp:WhatsappIcon, telegram:TelegramIcon, linkedin:LinkedinIcon};
+  return settings.socials.filter(s => s.enabled).map(s => ({...s, Icon: icons[s.name.toLowerCase()] ?? Globe}));
+}
+
 export function ShareBar({ url, title, vertical }: { url: string; title: string; vertical?: boolean }) {
+  const socials = useBrandSocials();
   const u = encodeURIComponent(url), t = encodeURIComponent(title);
   const items = [
     { name: "WhatsApp", href: `https://wa.me/?text=${t}%20${u}`, Icon: WhatsappIcon },
@@ -26,8 +35,7 @@ export function ShareBar({ url, title, vertical }: { url: string; title: string;
     { name: "X", href: `https://x.com/intent/tweet?url=${u}&text=${t}`, Icon: XIcon },
     { name: "Telegram", href: `https://t.me/share/url?url=${u}&text=${t}`, Icon: TelegramIcon },
     { name: "LinkedIn", href: `https://www.linkedin.com/sharing/share-offsite/?url=${u}`, Icon: LinkedinIcon },
-    { name: "Instagram", href: "https://instagram.com/beritameteor", Icon: InstagramIcon },
-    { name: "TikTok", href: "https://tiktok.com/@beritameteor", Icon: TiktokIcon },
+    ...socials.filter(s => !["facebook","x","twitter","telegram","whatsapp","linkedin"].includes(s.name.toLowerCase())),
   ];
   return (
     <div className={vertical ? "flex flex-col gap-2" : "flex flex-wrap gap-2"}>

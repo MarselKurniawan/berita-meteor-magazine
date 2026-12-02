@@ -1,0 +1,6 @@
+import { describe,it,expect } from 'vitest';
+import { assertAdmin,articleSchema,settingsSchema } from '@/lib/cms-schema';
+describe('Editorial access',()=>{it('rejects non-admin publication access',()=>{expect(()=>assertAdmin(false)).toThrow('Akses hanya untuk admin.');});it('allows admin publication access',()=>{expect(()=>assertAdmin(true)).not.toThrow();});});
+describe('Editorial data',()=>{it('does not allow unknown publication states',()=>{expect(articleSchema.shape.status.safeParse('hidden').success).toBe(false);expect(articleSchema.shape.status.safeParse('draft').success).toBe(true);expect(articleSchema.shape.status.safeParse('published').success).toBe(true);});it('supports Threads as a selectable social platform',()=>{const schema=settingsSchema.shape.socials;const result=schema.parse([{name:'Threads',href:'https://www.threads.net/@beritameteor',enabled:true}]);expect(result[0]?.name).toBe('Threads');expect(result[0]?.enabled).toBe(true);});it('rejects unsafe social links',()=>{expect(settingsSchema.shape.socials.safeParse([{name:'Threads',href:'javascript:alert(1)',enabled:true}]).success).toBe(false);});});
+
+it('accepts persisted publication dates with timezone offsets',()=>{expect(articleSchema.shape.published_at.parse('2026-12-02T07:00:00+00:00')).toBe('2026-12-02T07:00:00+00:00');});

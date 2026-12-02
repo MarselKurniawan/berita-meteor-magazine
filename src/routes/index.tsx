@@ -4,25 +4,21 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { AdSlot } from "@/components/site/AdSlot";
 import { ArticleCard } from "@/components/site/ArticleCard";
-import { articles, trending, shorts, catName } from "@/lib/news";
+import { catName } from "@/lib/news";
+import { publicContentQuery, useSiteContent } from "@/lib/cms";
+import { pageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/")({
-  head: () => ({
-    meta: [
-      { title: "Berita Meteor — Berita Terkini, Tajam & Terpercaya" },
-      { name: "description", content: "Portal berita Berita Meteor: berita terkini, investigasi, bisnis, olahraga, hiburan, dan video pendek Meteor Shorts." },
-      { property: "og:title", content: "Berita Meteor — Berita Terkini" },
-      { property: "og:description", content: "Berita terkini, investigasi, dan video pendek dari Berita Meteor." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  loader: ({ context }) => context.queryClient.ensureQueryData(publicContentQuery),
+  head: ({ loaderData }) => pageMeta(loaderData?.settings.seoTitle ?? "Berita Meteor — Berita Terkini", loaderData?.settings.seoDescription ?? "Berita terkini dari Berita Meteor.", "/", loaderData?.articles[0]?.image),
   component: Index,
 });
 
 function Index() {
+  const { articles, shorts } = useSiteContent();
+  const trending = articles.slice(0, 5);
   const [lead, ...rest] = articles;
-  if (!lead) return null;
+  if (!lead) return <div><Header /><main className="mx-auto max-w-7xl px-4 py-16"><h1 className="text-3xl font-bold">Berita Meteor</h1><p className="mt-5 text-muted-foreground">Belum ada berita yang diterbitkan.</p></main><Footer /></div>;
   const side = rest.slice(0, 3);
   return (
     <div className="min-h-screen bg-background">
@@ -37,12 +33,12 @@ function Index() {
         <AdSlot className="mt-6" />
 
         <section className="mt-8 grid gap-8 lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-          <Link to="/artikel/$slug" params={{ slug: lead.slug }} className="group relative block min-h-[520px] overflow-hidden rounded-lg">
+          <Link to="/artikel/$slug" params={{ slug: lead.slug }} className="group relative block min-h-[480px] overflow-hidden rounded-md">
             <img src={lead.image} alt={lead.title} fetchPriority="high" className="absolute inset-0 h-full w-full object-cover transition-transform duration-700 group-hover:scale-105" />
             <div className="absolute inset-0 bg-linear-to-t from-foreground via-foreground/40 to-transparent" />
             <div className="absolute inset-x-0 bottom-0 p-6 text-background sm:p-10">
               <span className="rounded-sm bg-primary px-2 py-1 text-xs font-bold uppercase tracking-widest text-primary-foreground">{catName(lead.category)}</span>
-              <h1 className="mt-4 font-display text-3xl font-black leading-tight sm:text-5xl">{lead.title}</h1>
+              <h1 className="mt-4 font-display text-3xl font-black leading-tight sm:text-4xl">{lead.title}</h1>
               <p className="mt-3 hidden max-w-2xl opacity-85 sm:block">{lead.excerpt}</p>
               <p className="mt-3 text-xs opacity-75">{lead.author} · {lead.date}</p>
             </div>
@@ -59,7 +55,7 @@ function Index() {
           </div>
           <div className="mt-6 grid grid-cols-2 gap-4 md:grid-cols-4">
             {shorts.map((s) => (
-              <Link key={s.id} to="/shorts" hash={s.id} className="group relative block aspect-[9/16] overflow-hidden rounded-lg">
+              <Link key={s.id} to="/shorts" hash={s.id} className="group relative block aspect-[9/16] overflow-hidden rounded-md">
                 <img src={s.poster} alt={s.caption} loading="lazy" className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-105" />
                 <div className="absolute inset-0 bg-linear-to-t from-foreground/90 to-transparent" />
                 <Play className="absolute left-1/2 top-1/2 h-12 w-12 -translate-x-1/2 -translate-y-1/2 rounded-full bg-primary p-3 text-primary-foreground" />

@@ -3,24 +3,18 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { AdSlot } from "@/components/site/AdSlot";
 import { ArticleCard } from "@/components/site/ArticleCard";
-import { articles, categories } from "@/lib/news";
+import { categories } from "@/lib/news";
+import { publicContentQuery } from "@/lib/cms";
+import { pageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/kategori/$slug")({
-  loader: ({ params }) => {
+  loader: async ({ params, context }) => {
     const cat = categories.find((c) => c.slug === params.slug);
     if (!cat) throw notFound();
-    return { name: cat.name, list: articles.filter((a) => a.category === cat.slug) };
+    const content = await context.queryClient.ensureQueryData(publicContentQuery);
+    return { name: cat.name, slug: cat.slug, siteName: content.settings.siteName, list: content.articles.filter((a) => a.category === cat.slug) };
   },
-  head: ({ loaderData }) => ({
-    meta: [
-      { title: `${loaderData?.name ?? "Rubrik"} — Berita Meteor` },
-      { name: "description", content: `Kumpulan berita ${loaderData?.name ?? ""} terbaru dari Berita Meteor.` },
-      { property: "og:title", content: `${loaderData?.name ?? "Rubrik"} — Berita Meteor` },
-      { property: "og:description", content: "Berita terbaru dari Berita Meteor." },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
+  head: ({ loaderData, params }) => pageMeta(`${loaderData?.name ?? "Rubrik"} — ${loaderData?.siteName ?? "Berita Meteor"}`, `Kumpulan berita ${loaderData?.name ?? ""} terbaru dari ${loaderData?.siteName ?? "Berita Meteor"}.`, `/kategori/${params.slug}`),
   component: CategoryPage,
   notFoundComponent: () => <div className="p-20 text-center">Rubrik tidak ditemukan.</div>,
   errorComponent: () => <div className="p-20 text-center">Gagal memuat rubrik.</div>,

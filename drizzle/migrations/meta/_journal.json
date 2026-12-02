@@ -1,0 +1,27 @@
+{
+  "version": "7",
+  "dialect": "postgresql",
+  "entries": [
+    {
+      "idx": 0,
+      "version": "7",
+      "when": 1796181652940,
+      "tag": "0000_meteor_editorial_cms",
+      "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796181740756,
+      "tag": "0001_verified_meteor_owner",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796181807101,
+      "tag": "0002_editorial_media_access",
+      "breakpoints": true
+    }
+  ]
+}

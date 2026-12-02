@@ -4,24 +4,22 @@ import { Footer } from "@/components/site/Footer";
 import { AdSlot } from "@/components/site/AdSlot";
 import { ArticleCard } from "@/components/site/ArticleCard";
 import { ShareBar } from "@/components/site/SocialIcons";
-import { articles, catName } from "@/lib/news";
+import { catName } from "@/lib/news";
+import { publicContentQuery, useSiteContent } from "@/lib/cms";
+import { pageMeta } from "@/lib/seo";
 
 export const Route = createFileRoute("/artikel/$slug")({
-  loader: ({ params }) => {
-    const a = articles.find((x) => x.slug === params.slug);
+  loader: async ({ params, context }) => {
+    const content = await context.queryClient.ensureQueryData(publicContentQuery);
+    const a = content.articles.find((x) => x.slug === params.slug);
     if (!a) throw notFound();
-    return { a };
+    return { a, settings: content.settings };
   },
-  head: ({ loaderData }) => loaderData ? {
-    meta: [
-      { title: `${loaderData.a.title} — Berita Meteor` },
-      { name: "description", content: loaderData.a.excerpt },
-      { property: "og:title", content: loaderData.a.title },
-      { property: "og:description", content: loaderData.a.excerpt },
-      { property: "og:type", content: "article" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  } : { meta: [{ title: "Berita — Berita Meteor" }, { name: "robots", content: "noindex" }] },
+  head: ({ loaderData }) => {
+    if (!loaderData) return pageMeta("Berita tidak ditemukan — Berita Meteor", "Berita tidak tersedia.", "/artikel");
+    const { a, settings } = loaderData;
+    return { ...pageMeta(a.seo_title || `${a.title} — ${settings.siteName}`, a.seo_description || a.excerpt, `/artikel/${a.slug}`, a.image, "article"), scripts: [{type:"application/ld+json",children:JSON.stringify({"@context":"https://schema.org","@type":"NewsArticle",headline:a.title,description:a.excerpt,datePublished:a.published_at,author:{"@type":"Person",name:a.author},publisher:{"@type":"Organization",name:settings.siteName},...(a.image.startsWith("https://")?{image:[a.image]}:{})})}] };
+  },
   component: ArticlePage,
   notFoundComponent: () => (<div className="p-20 text-center"><h1 className="font-display text-3xl font-bold">Berita tidak ditemukan</h1><Link to="/" className="mt-4 inline-block text-primary">Kembali ke beranda</Link></div>),
   errorComponent: () => <div className="p-20 text-center">Gagal memuat berita.</div>,
@@ -29,7 +27,8 @@ export const Route = createFileRoute("/artikel/$slug")({
 
 function ArticlePage() {
   const { a } = Route.useLoaderData();
-  const url = typeof window === "undefined" ? `https://beritameteor.com/artikel/${a.slug}` : window.location.href;
+  const { articles } = useSiteContent();
+  const url = typeof window === "undefined" ? `/artikel/${a.slug}` : window.location.href;
   const related = articles.filter((x) => x.slug !== a.slug).slice(0, 3);
   return (
     <div className="min-h-screen bg-background">
@@ -45,7 +44,7 @@ function ArticlePage() {
             <ShareBar url={url} title={a.title} />
           </div>
         </article>
-        <img src={a.image} alt={a.title} fetchPriority="high" className="mx-auto mt-8 aspect-[16/9] w-full max-w-5xl rounded-lg object-cover" />
+        <img src={a.image} alt={a.title} fetchPriority="high" className="mx-auto mt-8 aspect-[16/9] w-full max-w-5xl rounded-md object-cover" />
         <div className="mx-auto mt-10 grid max-w-5xl gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div className="space-y-6 text-lg leading-relaxed">
             {a.body.map((p, i) => (
@@ -54,7 +53,7 @@ function ArticlePage() {
                 {i === 1 && <AdSlot size="rectangle" className="my-8" />}
               </div>
             ))}
-            <div className="rounded-lg border border-border bg-secondary p-6">
+            <div className="rounded-md border border-border bg-secondary p-6">
               <p className="font-display text-lg font-bold">Bagikan berita ini</p>
               <p className="mb-4 text-sm text-muted-foreground">Ikuti dan bagikan lewat media sosial favoritmu.</p>
               <ShareBar url={url} title={a.title} />
