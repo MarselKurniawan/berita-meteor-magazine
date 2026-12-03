@@ -26,7 +26,7 @@ function CategoryPage() {
     <div className="min-h-screen bg-background">
       <Header />
       <main className="mx-auto max-w-7xl px-4">
-        <AdSlot className="mt-6" />
+        <AdSlot placement="category-top" className="mt-6" />
         <h1 className="mt-10 border-b-4 border-primary pb-4 font-display text-5xl font-black">{name}</h1>
         {list.length === 0 ? (
           <p className="mt-10 text-muted-foreground">Belum ada berita di rubrik ini.</p>

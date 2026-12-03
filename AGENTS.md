@@ -34,4 +34,5 @@ use the editor.
 - Store uploaded media as private bucket references and resolve signed URLs for published content, so unpublished media stays protected.
 - Keep one root auth subscriber and a client-only authenticated layout, so refresh and sign-out preserve secure session boundaries.
 - Use leaf metadata from CMS settings and per-article SEO fields, so saved editorial changes also reach search previews.
-- Ad placements use the shared AdSlot component so brands can be swapped in one place.
+- Ad placements use stable position IDs and independent campaigns in site settings; only an explicit apply-all action copies a design across positions.
+- ArticleCover renders the optional cover video and image poster consistently across home, lists, and articles; video URLs must never be used as SEO image metadata.

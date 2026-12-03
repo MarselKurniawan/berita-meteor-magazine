@@ -1,9 +1,18 @@
-import { ArrowUpRight, Sparkles } from 'lucide-react';
+import { useState } from 'react';
+import { ChevronLeft, ChevronRight } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { useSiteContent } from '@/lib/cms';
-import kuliner from '@/assets/kuliner.jpg.asset.json';
-export function AdSlot({size='leaderboard',className=''}:{size?:'leaderboard'|'rectangle'|'skyscraper';className?:string}) {
- const { settings }=useSiteContent();const ad=settings.ads; if(!ad.enabled)return null;
- const banner=size==='leaderboard';const tall=size==='skyscraper';
- return <aside aria-label="Ruang iklan" className={`overflow-hidden rounded-md border border-border ${className}`}><div className="flex items-center justify-between bg-muted px-3 py-1 text-[9px] font-semibold uppercase text-muted-foreground"><span>Iklan · Meteor Partner</span><span>{ad.image?'Sponsored':'Contoh penempatan'}</span></div><div className={`ad-campaign relative flex overflow-hidden text-campaign-foreground ${banner?'min-h-32 items-center':'min-h-[250px] items-end'} ${tall?'min-h-[480px]':''}`}><img src={ad.image||kuliner.url} alt={ad.image?ad.brand:''} loading="lazy" className={`absolute object-cover ${banner?'inset-y-0 right-0 h-full w-2/5 opacity-40':'inset-0 h-full w-full opacity-30'}`}/><div className={`relative z-10 w-full ${banner?'flex flex-wrap items-center justify-between gap-4 px-5 py-5 sm:px-8':'p-6'}`}><div className={banner?'max-w-[65%]':'max-w-xs'}><p className="flex items-center gap-2 text-[10px] font-bold text-campaign-accent"><Sparkles className="size-3"/>{ad.brand}</p><h3 className={`mt-2 font-bold leading-tight ${banner?'text-xl sm:text-2xl':'text-3xl'}`}>{ad.headline}</h3><p className={`mt-2 text-xs leading-relaxed opacity-75 ${banner?'hidden sm:block':''}`}>{ad.description}</p></div><Button variant="outline" asChild className={`border-campaign-foreground/30 bg-campaign text-campaign-foreground hover:bg-campaign-foreground hover:text-campaign ${banner?'':'mt-5'}`}><a href={ad.href} target={ad.href.startsWith('https:')?'_blank':undefined} rel="noreferrer">{ad.cta}<ArrowUpRight/></a></Button></div></div></aside>;
+import { adPlacements, selectAds, type AdPlacement } from '@/lib/ad-config';
+import { AdCreative } from './AdCreative';
+export function AdSlot({placement,className=''}:{placement:AdPlacement;className?:string}) {
+ const { settings } = useSiteContent();
+ const [index,setIndex] = useState(0);
+ const ads = selectAds(settings.adCampaigns,placement);
+ const ad = ads[index % Math.max(ads.length,1)];
+ const position = adPlacements.find(p => p.id === placement);
+ if (!ad || !position) return null;
+ return <aside aria-label={`Iklan ${position.name}`} className={`overflow-hidden ${className}`}>
+   <div className="flex h-7 items-center justify-between text-[10px] text-muted-foreground"><span>Iklan / {ad.brand}</span>{ads.length > 1 && <div className="flex items-center gap-2"><Button type="button" variant="ghost" size="icon" className="size-6" aria-label={`Iklan sebelumnya ${position.name}`} onClick={()=>setIndex(i=>(i+ads.length-1)%ads.length)}><ChevronLeft className="size-3"/></Button><span>{index % ads.length + 1} / {ads.length}</span><Button type="button" variant="ghost" size="icon" className="size-6" aria-label={`Iklan berikutnya ${position.name}`} onClick={()=>setIndex(i=>(i+1)%ads.length)}><ChevronRight className="size-3"/></Button></div>}</div>
+   <AdCreative ad={ad} size={position.size}/>
+ </aside>;
 }

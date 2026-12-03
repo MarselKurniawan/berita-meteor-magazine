@@ -6,7 +6,7 @@
 - [x] Uji tampilan, penyimpanan, serta izin akses.
 
 ## Pembaruan editorial
-- [ ] Iklan mandiri per posisi, beberapa kampanye, template dan terapkan ke semua.
-- [ ] Sampul artikel video dengan sampul gambar opsional.
-- [ ] Modernkan beranda dan artikel; hapus tombol masuk publik.
-- [ ] Verifikasi CRUD admin dan media, tampilan ponsel serta SEO.
+- [x] Iklan mandiri per posisi, beberapa kampanye, template dan terapkan ke semua.
+- [x] Sampul artikel video dengan sampul gambar opsional.
+- [x] Modernkan beranda dan artikel; hapus tombol masuk publik.
+- [x] Verifikasi CRUD admin dan media, tampilan ponsel serta SEO menggunakan akun uji sementara.

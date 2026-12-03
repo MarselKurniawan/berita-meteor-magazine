@@ -3,6 +3,7 @@ import { Header } from "@/components/site/Header";
 import { Footer } from "@/components/site/Footer";
 import { AdSlot } from "@/components/site/AdSlot";
 import { ArticleCard } from "@/components/site/ArticleCard";
+import { ArticleCover } from "@/components/site/ArticleCover";
 import { ShareBar } from "@/components/site/SocialIcons";
 import { catName } from "@/lib/news";
 import { publicContentQuery, useSiteContent } from "@/lib/cms";
@@ -34,32 +35,32 @@ function ArticlePage() {
     <div className="min-h-screen bg-background">
       <Header />
       <main className="mx-auto max-w-7xl px-4">
-        <AdSlot className="mt-6" />
-        <article className="mx-auto mt-10 max-w-3xl">
-          <Link to="/kategori/$slug" params={{ slug: a.category }} className="text-xs font-bold uppercase tracking-widest text-primary">{catName(a.category)}</Link>
-          <h1 className="mt-3 font-display text-4xl font-black leading-tight sm:text-5xl">{a.title}</h1>
-          <p className="mt-4 text-lg text-muted-foreground">{a.excerpt}</p>
-          <div className="mt-6 flex flex-col gap-4 border-y border-border py-4 sm:flex-row sm:items-center sm:justify-between">
-            <p className="text-sm"><b>{a.author}</b> · {a.date} · {a.readMin} menit baca</p>
+        <article className="mx-auto mt-10 max-w-5xl sm:mt-14">
+          <div className="flex items-center gap-3 text-xs font-semibold uppercase"><Link to="/" className="text-muted-foreground">Meteor</Link><span className="text-muted-foreground">/</span><Link to="/kategori/$slug" params={{ slug: a.category }} className="text-primary">{catName(a.category)}</Link></div>
+          <h1 className="mt-5 max-w-4xl font-display text-3xl font-bold leading-tight sm:text-5xl">{a.title}</h1>
+          <p className="mt-5 max-w-3xl text-lg leading-relaxed text-muted-foreground">{a.excerpt}</p>
+          <div className="mt-8 flex flex-col gap-4 border-t border-border py-5 sm:flex-row sm:items-center sm:justify-between">
+            <div className="flex items-center gap-3"><span className="grid size-10 shrink-0 place-items-center bg-primary text-sm font-bold text-primary-foreground">M</span><p className="text-xs leading-relaxed"><b className="block text-sm">{a.author}</b>{a.date} · {a.readMin} menit baca</p></div>
             <ShareBar url={url} title={a.title} />
           </div>
         </article>
-        <img src={a.image} alt={a.title} fetchPriority="high" className="mx-auto mt-8 aspect-[16/9] w-full max-w-5xl rounded-md object-cover" />
+        <ArticleCover article={a} priority controls className="mx-auto mt-3 aspect-[16/9] w-full max-w-5xl bg-muted object-cover" />
+        <AdSlot placement="article-top" className="mx-auto mt-8 max-w-5xl" />
         <div className="mx-auto mt-10 grid max-w-5xl gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div className="space-y-6 text-lg leading-relaxed">
             {a.body.map((p, i) => (
               <div key={i}>
-                <p className={i === 0 ? "first-letter:float-left first-letter:mr-2 first-letter:font-display first-letter:text-6xl first-letter:font-black first-letter:text-primary" : ""}>{p}</p>
-                {i === 1 && <AdSlot size="rectangle" className="my-8" />}
+                <p>{p}</p>
+                {i === 1 && <AdSlot placement="article-body" className="my-8" />}
               </div>
             ))}
-            <div className="rounded-md border border-border bg-secondary p-6">
+            <div className="border-y border-border py-6">
               <p className="font-display text-lg font-bold">Bagikan berita ini</p>
-              <p className="mb-4 text-sm text-muted-foreground">Ikuti dan bagikan lewat media sosial favoritmu.</p>
+              <div className="h-4"/>
               <ShareBar url={url} title={a.title} />
             </div>
           </div>
-          <aside className="space-y-6"><AdSlot size="rectangle" /><AdSlot size="skyscraper" className="hidden lg:flex" /></aside>
+          <aside className="space-y-8"><div className="border-t border-foreground pt-4"><h2 className="mb-6 text-lg font-semibold">Pilihan Redaksi</h2><div className="space-y-5">{related.map(r=><ArticleCard key={r.slug} a={r} variant="compact"/>)}</div></div><AdSlot placement="article-side" /><AdSlot placement="article-tall" className="hidden lg:block" /></aside>
         </div>
         <section className="mt-16">
           <h2 className="border-b-2 border-foreground pb-3 font-display text-3xl font-black">Baca Juga</h2>
