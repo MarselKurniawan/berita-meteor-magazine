@@ -36,3 +36,7 @@ use the editor.
 - Use leaf metadata from CMS settings and per-article SEO fields, so saved editorial changes also reach search previews.
 - Ad placements use stable position IDs and independent campaigns in site settings; only an explicit apply-all action copies a design across positions.
 - ArticleCover renders the optional cover video and image poster consistently across home, lists, and articles; video URLs must never be used as SEO image metadata.
+- Rich article content is validated Tiptap JSON stored alongside legacy paragraphs and rendered as allowlisted React elements, never raw HTML, to preserve formatting safely.
+- Comments accept public plain-text submissions only on published articles; server-validated admins soft-delete on the article and retain a private paginated history.
+- Editorial uploads use the native Storage API with per-upload XMLHttpRequest progress; the generated auth client supplies the session and is never modified.
+- Partner-contact campaigns resolve their CTA from the editable site phone setting; regular campaigns retain their own destinations.

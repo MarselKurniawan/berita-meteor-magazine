@@ -10,3 +10,9 @@
 - [x] Sampul artikel video dengan sampul gambar opsional.
 - [x] Modernkan beranda dan artikel; hapus tombol masuk publik.
 - [x] Verifikasi CRUD admin dan media, tampilan ponsel serta SEO menggunakan akun uji sementara.
+
+## Interaksi editorial
+- [x] Progres unggahan nyata, pratinjau media, dan editor artikel berformat.
+- [x] Komentar pembaca, hapus langsung di artikel oleh admin, dan riwayat komentar di redaksi.
+- [x] WhatsApp partner dapat diubah di admin, serta tombol tutup iklan.
+- [x] Uji penulisan, unggahan, komentar dan izin, kontak serta tampilan ponsel menggunakan akun sementara.

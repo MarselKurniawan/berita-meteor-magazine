@@ -20,6 +20,7 @@ export const adSchema = z.object({
   href: z.string().refine(v => /^https:\/\//.test(v) || /^mailto:[^\s]+$/.test(v), 'Gunakan tautan HTTPS atau email.'),
   image: adImage, template: z.enum(['image', 'editorial', 'spotlight', 'minimal']),
   fit: z.enum(['cover', 'contain']).default('cover'),
+  usePartnerContact:z.boolean().default(false),
 });
 export type AdCampaign = z.infer<typeof adSchema>;
 export function applyAdToAll(ads: AdCampaign[], source: AdCampaign): AdCampaign[] {

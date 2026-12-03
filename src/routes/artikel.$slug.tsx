@@ -8,12 +8,16 @@ import { ShareBar } from "@/components/site/SocialIcons";
 import { catName } from "@/lib/news";
 import { publicContentQuery, useSiteContent } from "@/lib/cms";
 import { pageMeta } from "@/lib/seo";
+import { RichArticle } from '@/components/site/RichArticle';
+import { ArticleComments } from '@/components/site/ArticleComments';
+import { articleCommentsQuery } from '@/lib/comments';
 
 export const Route = createFileRoute("/artikel/$slug")({
   loader: async ({ params, context }) => {
     const content = await context.queryClient.ensureQueryData(publicContentQuery);
     const a = content.articles.find((x) => x.slug === params.slug);
     if (!a) throw notFound();
+    await context.queryClient.fetchQuery({...articleCommentsQuery(a.slug),staleTime:0});
     return { a, settings: content.settings };
   },
   head: ({ loaderData }) => {
@@ -48,17 +52,13 @@ function ArticlePage() {
         <AdSlot placement="article-top" className="mx-auto mt-8 max-w-5xl" />
         <div className="mx-auto mt-10 grid max-w-5xl gap-10 lg:grid-cols-[minmax(0,1fr)_300px]">
           <div className="space-y-6 text-lg leading-relaxed">
-            {a.body.map((p, i) => (
-              <div key={i}>
-                <p>{p}</p>
-                {i === 1 && <AdSlot placement="article-body" className="my-8" />}
-              </div>
-            ))}
+            <RichArticle value={a.body_rich} body={a.body}/>
             <div className="border-y border-border py-6">
               <p className="font-display text-lg font-bold">Bagikan berita ini</p>
               <div className="h-4"/>
               <ShareBar url={url} title={a.title} />
             </div>
+            <ArticleComments key={a.slug} slug={a.slug}/>
           </div>
           <aside className="space-y-8"><div className="border-t border-foreground pt-4"><h2 className="mb-6 text-lg font-semibold">Pilihan Redaksi</h2><div className="space-y-5">{related.map(r=><ArticleCard key={r.slug} a={r} variant="compact"/>)}</div></div><AdSlot placement="article-side" /><AdSlot placement="article-tall" className="hidden lg:block" /></aside>
         </div>

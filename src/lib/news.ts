@@ -3,6 +3,7 @@ import gereja from "@/assets/gereja.jpg.asset.json";
 import jalan from "@/assets/jalan.jpg.asset.json";
 import bola from "@/assets/bola.jpg.asset.json";
 import kuliner from "@/assets/kuliner.jpg.asset.json";
+import type { RichNode } from './rich-text';
 
 export const categories = [
   { slug: "berita", name: "Berita" },
@@ -26,6 +27,7 @@ export type Article = {
   author: string;
   image: string;
   cover_video?: string;
+  body_rich?: RichNode | null;
   readMin: number;
   body: string[];
 };

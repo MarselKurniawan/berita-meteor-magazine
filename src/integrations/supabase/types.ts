@@ -14,10 +14,47 @@ export type Database = {
   }
   public: {
     Tables: {
+      article_comments: {
+        Row: {
+          article_slug: string
+          author_name: string
+          body: string
+          created_at: string
+          deleted_at: string | null
+          id: string
+        }
+        ComputedFields: never
+        Insert: {
+          article_slug: string
+          author_name: string
+          body: string
+          created_at?: string
+          deleted_at?: string | null
+          id?: string
+        }
+        Update: {
+          article_slug?: string
+          author_name?: string
+          body?: string
+          created_at?: string
+          deleted_at?: string | null
+          id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "article_comments_article_slug_fkey"
+            columns: ["article_slug"]
+            isOneToOne: false
+            referencedRelation: "articles"
+            referencedColumns: ["slug"]
+          },
+        ]
+      }
       articles: {
         Row: {
           author: string
           body: string[]
+          body_rich: Json | null
           category: string
           cover_video: string
           excerpt: string
@@ -34,6 +71,7 @@ export type Database = {
         Insert: {
           author?: string
           body?: string[]
+          body_rich?: Json | null
           category?: string
           cover_video?: string
           excerpt?: string
@@ -49,6 +87,7 @@ export type Database = {
         Update: {
           author?: string
           body?: string[]
+          body_rich?: Json | null
           category?: string
           cover_video?: string
           excerpt?: string

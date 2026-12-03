@@ -191,3 +191,20 @@
 
 @layer base { html { letter-spacing: 0; } button, input, textarea, select { font-family: inherit; } h1, h2, h3, h4 { text-wrap: balance; } }
 .ad-campaign { background-color: var(--campaign); background-image: repeating-linear-gradient(135deg, transparent 0, transparent 32px, color-mix(in oklch, var(--campaign-foreground) 5%, transparent) 32px, color-mix(in oklch, var(--campaign-foreground) 5%, transparent) 33px); }
+
+.upload-progress { appearance: none; overflow: hidden; border-radius: var(--radius); background: var(--muted); }
+.upload-progress::-webkit-progress-bar { background: var(--muted); }
+.upload-progress::-webkit-progress-value { background: var(--primary); }
+.upload-progress::-moz-progress-bar { background: var(--primary); }
+.rich-article { overflow-wrap: anywhere; font-size: 1rem; line-height: 1.9; }
+.rich-article > * + * { margin-top: 1.25rem; }
+.rich-article h2 { font-size: 1.5rem; font-weight: 700; line-height: 1.4; }
+.rich-article h3 { font-size: 1.25rem; font-weight: 700; line-height: 1.4; }
+.rich-article ul { list-style-type: disc; padding-left: 1.5rem; }
+.rich-article ol { list-style-type: decimal; padding-left: 1.5rem; }
+.rich-article li + li { margin-top: 0.5rem; }
+.rich-article blockquote { border-left: 3px solid var(--primary); padding: 0.5rem 1.25rem; color: var(--muted-foreground); font-style: italic; }
+.rich-article a { color: var(--primary); text-decoration: underline; text-underline-offset: 3px; }
+.rich-article hr { border-color: var(--border); margin-block: 2rem; }
+.rich-article pre { overflow-x: auto; background: var(--muted); padding: 1rem; border-radius: var(--radius); }
+.rich-article p.is-editor-empty:first-child::before { content: attr(data-placeholder); color: var(--muted-foreground); float: left; height: 0; pointer-events: none; }

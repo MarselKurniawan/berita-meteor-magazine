@@ -1,6 +1,9 @@
 import { describe,it,expect } from 'vitest';
 import { assertAdmin,articleSchema,settingsSchema } from '@/lib/cms-schema';
 import { adSchema, applyAdToAll, selectAds, adPlacements } from '@/lib/ad-config';
+import { partnerWhatsApp,DEFAULT_PARTNER_PHONE } from '@/lib/partner';
+import { richDocumentSchema,legacyDocument } from '@/lib/rich-text';
+import { commentSchema } from '@/lib/comments-schema';
 describe('Editorial access',()=>{it('rejects non-admin publication access',()=>{expect(()=>assertAdmin(false)).toThrow('Akses hanya untuk admin.');});it('allows admin publication access',()=>{expect(()=>assertAdmin(true)).not.toThrow();});});
 describe('Editorial data',()=>{it('does not allow unknown publication states',()=>{expect(articleSchema.shape.status.safeParse('hidden').success).toBe(false);expect(articleSchema.shape.status.safeParse('draft').success).toBe(true);expect(articleSchema.shape.status.safeParse('published').success).toBe(true);});it('supports Threads as a selectable social platform',()=>{const schema=settingsSchema.shape.socials;const result=schema.parse([{name:'Threads',href:'https://www.threads.net/@beritameteor',enabled:true}]);expect(result[0]?.name).toBe('Threads');expect(result[0]?.enabled).toBe(true);});it('rejects unsafe social links',()=>{expect(settingsSchema.shape.socials.safeParse([{name:'Threads',href:'javascript:alert(1)',enabled:true}]).success).toBe(false);});});
 
@@ -16,3 +19,9 @@ describe('Independent advertising',()=>{
  it('supports full-image and three customizable modern templates',()=>{for(const template of ['image','editorial','spotlight','minimal'])expect(adSchema.parse({...first,template}).template).toBe(template);});
 });
 it('accepts a video news cover independently of its poster',()=>{expect(articleSchema.shape.cover_video.parse('media:cover.mp4')).toBe('media:cover.mp4');expect(articleSchema.shape.image.parse('')).toBe('');expect(articleSchema.shape.cover_video.safeParse('javascript:alert(1)').success).toBe(false);});
+
+it('uses the requested WhatsApp number for partner enquiries',()=>{expect(DEFAULT_PARTNER_PHONE).toBe('085117688118');expect(new URL(partnerWhatsApp(DEFAULT_PARTNER_PHONE)).pathname).toBe('/6285117688118');expect(new URL(partnerWhatsApp('081234567890')).pathname).toBe('/6281234567890');});
+it('keeps regular ad destinations independent of the partner contact',()=>{expect(adSchema.parse({id:'a',placement:'home-top',enabled:true,brand:'A',headline:'',description:'',cta:'Lihat',href:'https://example.com',image:'',template:'minimal'}).usePartnerContact).toBe(false);});
+it('preserves structured article formatting and existing paragraphs',()=>{const doc=richDocumentSchema.parse({type:'doc',content:[{type:'heading',attrs:{level:2},content:[{type:'text',text:'Liputan'}]},{type:'paragraph',content:[{type:'text',text:'Berita',marks:[{type:'bold'}]}]}]});expect(doc.content?.[0]?.attrs?.level).toBe(2);expect(doc.content?.[1]?.content?.[0]?.marks?.[0]?.type).toBe('bold');expect(legacyDocument(['Teks lama']).content?.[0]?.content?.[0]?.text).toBe('Teks lama');});
+it('rejects unsafe rich article links and script nodes',()=>{expect(richDocumentSchema.safeParse({type:'doc',content:[{type:'script',text:'alert(1)'}]}).success).toBe(false);expect(richDocumentSchema.safeParse({type:'doc',content:[{type:'text',text:'klik',marks:[{type:'link',attrs:{href:'javascript:alert(1)'}}]}]}).success).toBe(false);});
+it('accepts reader comments as plain text without needing an account',()=>{expect(commentSchema.parse({article_slug:'berita-meteor',author_name:' Pembaca ',body:' Komentar pembaca ' })).toEqual({article_slug:'berita-meteor',author_name:'Pembaca',body:'Komentar pembaca'});expect(commentSchema.safeParse({article_slug:'berita-meteor',author_name:' ',body:' '}).success).toBe(false);});
