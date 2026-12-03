@@ -39,14 +39,14 @@ export function Header() {
         </Link>
         <div className="flex items-center gap-2">
           {user && <Button variant="ghost" size="icon" aria-label="Keluar" title="Keluar" onClick={async()=>{await queryClient.cancelQueries();queryClient.clear();await supabase.auth.signOut();navigate({to:"/auth",replace:true});}}><X className="h-4 w-4"/></Button>}
-          <Button variant="ghost" asChild className="hidden sm:inline-flex"><Link to={user?"/admin":"/auth"}>{user?"Redaksi":"Masuk"}</Link></Button>
+           {user && <Button variant="ghost" asChild className="hidden sm:inline-flex"><Link to="/admin">Redaksi</Link></Button>}
           <label className="hidden items-center gap-2 rounded-md border border-border px-4 py-2 text-sm xl:flex">
             <Search className="h-4 w-4 text-muted-foreground" />
             <input placeholder="Cari berita..." className="w-40 bg-transparent outline-hidden" />
           </label>
-          <Link to="/shorts" className="inline-flex items-center gap-2 rounded-md bg-primary px-4 py-2 text-sm font-semibold text-primary-foreground hover:bg-primary/90">
+           <Button asChild><Link to="/shorts">
             <PlaySquare className="h-4 w-4" /> <span className="hidden sm:inline">Shorts</span>
-          </Link>
+           </Link></Button>
         </div>
       </div>
       <nav className={`${open ? "block" : "hidden"} border-t border-border lg:block`}>

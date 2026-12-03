@@ -22,6 +22,13 @@
       "when": 1796181807101,
       "tag": "0002_editorial_media_access",
       "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1796263213121,
+      "tag": "0003_article_video_and_independent_ads",
+      "breakpoints": true
     }
   ]
 }

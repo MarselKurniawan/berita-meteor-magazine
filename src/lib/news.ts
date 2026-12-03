@@ -25,6 +25,7 @@ export type Article = {
   date: string;
   author: string;
   image: string;
+  cover_video?: string;
   readMin: number;
   body: string[];
 };
