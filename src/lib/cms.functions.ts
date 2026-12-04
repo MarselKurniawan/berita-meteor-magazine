@@ -11,7 +11,7 @@ export const getPublicContent = createServerFn({ method: 'GET' }).handler(async 
   const url = process.env['SUPABASE_URL']; const key = process.env['SUPABASE_PUBLISHABLE_KEY'];
   if (!url || !key) throw new Error('Penyimpanan situs belum tersedia.');
   const client = createClient<Database>(url, key, { auth: { persistSession: false, autoRefreshToken: false }, global: { fetch: (input, init) => { const headers = new Headers(init?.headers); if (key.startsWith('sb_') && headers.get('Authorization') === `Bearer ${key}`) headers.delete('Authorization'); headers.set('apikey',key); return fetch(input,{...init,headers}); } } });
-  const [news, videos, config] = await Promise.all([client.from('articles').select('*').eq('status','published').order('published_at',{ascending:false}).limit(100), client.from('shorts').select('*').eq('status','published').order('created_at',{ascending:false}).limit(100), client.from('site_settings').select('data').eq('id',1).single()]);
+  const [news, videos, config] = await Promise.all([client.from('articles').select('*').eq('status','published').order('published_at',{ascending:false}).limit(500), client.from('shorts').select('*').eq('status','published').order('created_at',{ascending:false}).limit(100), client.from('site_settings').select('data').eq('id',1).single()]);
   if (news.error || videos.error || config.error) throw new Error('Konten belum dapat dimuat.');
    const settings = parseSettings(config.data.data);
   const resolve = async (value: string) => { if (!value.startsWith('media:')) return value; const { data, error } = await client.storage.from('editorial-media').createSignedUrl(value.slice(6),3600); if (error) return ''; return data.signedUrl; };
@@ -23,7 +23,7 @@ export const getPublicContent = createServerFn({ method: 'GET' }).handler(async 
 });
 export const getAdminContent = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({context}) => {
   const {data: allowed,error: roleError} = await context.supabase.rpc('has_role',{_user_id:context.userId,_role:'admin'}); assertAdmin(!roleError && allowed === true);
-  const [articles,shorts,settings] = await Promise.all([context.supabase.from('articles').select('*').order('published_at',{ascending:false}).limit(100),context.supabase.from('shorts').select('*').order('created_at',{ascending:false}).limit(100),context.supabase.from('site_settings').select('data').eq('id',1).single()]);
+  const [articles,shorts,settings] = await Promise.all([context.supabase.from('articles').select('*').order('published_at',{ascending:false}).limit(500),context.supabase.from('shorts').select('*').order('created_at',{ascending:false}).limit(100),context.supabase.from('site_settings').select('data').eq('id',1).single()]);
   if(articles.error || shorts.error || settings.error) throw new Error('Gagal memuat ruang redaksi.');
    return { articles:articles.data.map(a=>({...a,body_rich:readRichDocument(a.body_rich)})), shorts:shorts.data, settings:parseSettings(settings.data.data) };
 });
