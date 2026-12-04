@@ -50,6 +50,25 @@ export type Database = {
           },
         ]
       }
+      article_import_staging: {
+        Row: {
+          id: number
+          payload: NonNullable<Json>
+          token: string
+        }
+        ComputedFields: never
+        Insert: {
+          id?: number
+          payload: NonNullable<Json>
+          token: string
+        }
+        Update: {
+          id?: number
+          payload?: NonNullable<Json>
+          token?: string
+        }
+        Relationships: []
+      }
       articles: {
         Row: {
           author: string

@@ -36,6 +36,20 @@
       "when": 1796264191355,
       "tag": "0004_rich_articles_and_reader_comments",
       "breakpoints": true
+    },
+    {
+      "idx": 5,
+      "version": "7",
+      "when": 1796355121652,
+      "tag": "0005_temp_article_import_staging",
+      "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1796355164154,
+      "tag": "0006_lock_article_import_staging",
+      "breakpoints": true
     }
   ]
 }
