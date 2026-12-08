@@ -37,7 +37,7 @@ export const getAdminContent = createServerFn({ method: 'POST' }).middleware([re
 export const saveArticle = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((input:unknown)=>articleSchema.parse(input)).handler(async ({data,context})=>{
   const role = await editorRole(context.supabase, context.userId); if (!role) throw new Error('Akses hanya untuk tim redaksi.');
   if (!canSetStatus(role, data.status)) throw new Error('Akses: hanya admin yang dapat menerbitkan atau menolak artikel.');
-  const row = {...data, body_rich:data.body_rich as Json, updated_at:new Date().toISOString()};
+  const {review_note:_note,...input} = data; const row = {...input, body_rich:data.body_rich as Json, updated_at:new Date().toISOString()};
   if (role === 'writer') {
     const existing = await context.supabase.from('articles').select('author_id,status').eq('slug',data.slug).maybeSingle();
     if (existing.data && (existing.data.author_id !== context.userId || existing.data.status === 'published')) throw new Error('Akses: artikel ini tidak dapat kamu ubah.');
