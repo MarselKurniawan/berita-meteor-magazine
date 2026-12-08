@@ -31,7 +31,7 @@ function renderNode(node:RichNode,key:number):ReactNode {
    default:return <Fragment key={key}>{children}</Fragment>;
  }
 }
-export function RichArticle({value,body}:{value:unknown;body:string[]}) {
+export function RichArticle({value,body,ads=true}:{value:unknown;body:string[];ads?:boolean}) {
  const doc=readRichDocument(value)??legacyDocument(body);
- return <div className="rich-article">{doc.content?.map((node,i)=><Fragment key={i}>{renderNode(node,i)}{i===1&&<AdSlot placement="article-body" className="my-8"/>}</Fragment>)}</div>;
+ return <div className="rich-article">{doc.content?.map((node,i)=><Fragment key={i}>{renderNode(node,i)}{ads&&i===1&&<AdSlot placement="article-body" className="my-8"/>}</Fragment>)}</div>;
 }

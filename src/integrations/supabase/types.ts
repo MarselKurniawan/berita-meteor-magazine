@@ -72,6 +72,7 @@ export type Database = {
       articles: {
         Row: {
           author: string
+          author_id: string | null
           body: string[]
           body_rich: Json | null
           category: string
@@ -80,15 +81,18 @@ export type Database = {
           image: string
           published_at: string
           read_min: number
+          review_note: string
           seo_description: string
           seo_title: string
           slug: string
           status: string
           title: string
+          updated_at: string
         }
         ComputedFields: never
         Insert: {
           author?: string
+          author_id?: string | null
           body?: string[]
           body_rich?: Json | null
           category?: string
@@ -97,14 +101,17 @@ export type Database = {
           image?: string
           published_at?: string
           read_min?: number
+          review_note?: string
           seo_description?: string
           seo_title?: string
           slug: string
           status?: string
           title: string
+          updated_at?: string
         }
         Update: {
           author?: string
+          author_id?: string | null
           body?: string[]
           body_rich?: Json | null
           category?: string
@@ -113,11 +120,13 @@ export type Database = {
           image?: string
           published_at?: string
           read_min?: number
+          review_note?: string
           seo_description?: string
           seo_title?: string
           slug?: string
           status?: string
           title?: string
+          updated_at?: string
         }
         Relationships: []
       }
@@ -205,7 +214,7 @@ export type Database = {
       }
     }
     Enums: {
-      app_role: "admin" | "user"
+      app_role: "admin" | "user" | "writer"
     }
     CompositeTypes: {
       [_ in never]: never
@@ -333,7 +342,7 @@ export type CompositeTypes<
 export const Constants = {
   public: {
     Enums: {
-      app_role: ["admin", "user"],
+      app_role: ["admin", "user", "writer"],
     },
   },
 } as const

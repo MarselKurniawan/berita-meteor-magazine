@@ -50,6 +50,20 @@
       "when": 1796355164154,
       "tag": "0006_lock_article_import_staging",
       "breakpoints": true
+    },
+    {
+      "idx": 7,
+      "version": "7",
+      "when": 1796699345870,
+      "tag": "0007_add_writer_role",
+      "breakpoints": true
+    },
+    {
+      "idx": 8,
+      "version": "7",
+      "when": 1796699371677,
+      "tag": "0008_article_approval_workflow",
+      "breakpoints": true
     }
   ]
 }

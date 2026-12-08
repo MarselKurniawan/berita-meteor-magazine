@@ -1,0 +1,14 @@
+ALTER TABLE public.articles ADD COLUMN IF NOT EXISTS author_id uuid;
+ALTER TABLE public.articles ADD COLUMN IF NOT EXISTS review_note text NOT NULL DEFAULT '';
+ALTER TABLE public.articles ADD COLUMN IF NOT EXISTS updated_at timestamptz NOT NULL DEFAULT now();
+ALTER TABLE public.articles DROP CONSTRAINT articles_status_check;
+ALTER TABLE public.articles ADD CONSTRAINT articles_status_check CHECK (status IN ('draft','pending','rejected','published'));
+CREATE INDEX IF NOT EXISTS articles_author_idx ON public.articles(author_id);
+CREATE POLICY "Writers read own articles" ON public.articles FOR SELECT TO authenticated USING (author_id = (SELECT auth.uid()) AND (SELECT public.has_role((SELECT auth.uid()),'writer')));
+CREATE POLICY "Writers create own articles" ON public.articles FOR INSERT TO authenticated WITH CHECK (author_id = (SELECT auth.uid()) AND status IN ('draft','pending') AND (SELECT public.has_role((SELECT auth.uid()),'writer')));
+CREATE POLICY "Writers edit own unpublished articles" ON public.articles FOR UPDATE TO authenticated USING (author_id = (SELECT auth.uid()) AND status <> 'published' AND (SELECT public.has_role((SELECT auth.uid()),'writer'))) WITH CHECK (author_id = (SELECT auth.uid()) AND status IN ('draft','pending') AND (SELECT public.has_role((SELECT auth.uid()),'writer')));
+CREATE POLICY "Writers delete own unpublished articles" ON public.articles FOR DELETE TO authenticated USING (author_id = (SELECT auth.uid()) AND status <> 'published' AND (SELECT public.has_role((SELECT auth.uid()),'writer')));
+CREATE POLICY "Writer media insert" ON storage.objects FOR INSERT TO authenticated WITH CHECK (bucket_id='editorial-media' AND (SELECT public.has_role((SELECT auth.uid()),'writer')));
+CREATE POLICY "Writer media read" ON storage.objects FOR SELECT TO authenticated USING (bucket_id='editorial-media' AND (SELECT public.has_role((SELECT auth.uid()),'writer')));
+CREATE POLICY "Admins manage roles" ON public.user_roles FOR ALL TO authenticated USING ((SELECT public.has_role((SELECT auth.uid()),'admin'))) WITH CHECK ((SELECT public.has_role((SELECT auth.uid()),'admin')));
+GRANT INSERT, DELETE ON public.user_roles TO authenticated;

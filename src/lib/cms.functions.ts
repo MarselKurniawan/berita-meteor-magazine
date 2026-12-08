@@ -3,7 +3,7 @@ import { createClient } from '@supabase/supabase-js';
 import { z } from 'zod';
 import type { Database, Json } from '@/integrations/supabase/types';
 import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
-import { articleSchema, shortSchema, settingsSchema, parseSettings, assertAdmin } from './cms-schema';
+import { articleSchema, shortSchema, settingsSchema, parseSettings, assertAdmin, canSetStatus, type EditorRole } from './cms-schema';
 import type { Article, Short } from './news';
 import { readRichDocument } from './rich-text';
 
@@ -21,15 +21,33 @@ export const getPublicContent = createServerFn({ method: 'GET' }).handler(async 
    settings.adCampaigns = await Promise.all(settings.adCampaigns.filter(ad => ad.enabled).map(async ad => ({ ...ad, image: await resolve(ad.image) })));
   return { articles, shorts, settings };
 });
+async function editorRole(supabase: { rpc: (fn: 'has_role', args: { _user_id: string; _role: 'admin'|'writer'|'user' }) => PromiseLike<{ data: boolean | null; error: unknown }> }, userId: string): Promise<EditorRole|null> {
+  const admin = await supabase.rpc('has_role',{_user_id:userId,_role:'admin'}); if (!admin.error && admin.data === true) return 'admin';
+  const writer = await supabase.rpc('has_role',{_user_id:userId,_role:'writer'}); if (!writer.error && writer.data === true) return 'writer';
+  return null;
+}
 export const getAdminContent = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).handler(async ({context}) => {
-  const {data: allowed,error: roleError} = await context.supabase.rpc('has_role',{_user_id:context.userId,_role:'admin'}); assertAdmin(!roleError && allowed === true);
-  const [articles,shorts,settings] = await Promise.all([context.supabase.from('articles').select('*').order('published_at',{ascending:false}).limit(500),context.supabase.from('shorts').select('*').order('created_at',{ascending:false}).limit(100),context.supabase.from('site_settings').select('data').eq('id',1).single()]);
+  const role = await editorRole(context.supabase, context.userId); if (!role) throw new Error('Akses hanya untuk tim redaksi.');
+  let articleQuery = context.supabase.from('articles').select('*').order('updated_at',{ascending:false}).limit(500);
+  if (role === 'writer') articleQuery = articleQuery.eq('author_id', context.userId);
+  const [articles,shorts,settings] = await Promise.all([articleQuery, role==='admin'?context.supabase.from('shorts').select('*').order('created_at',{ascending:false}).limit(100):Promise.resolve({data:[],error:null}), context.supabase.from('site_settings').select('data').eq('id',1).single()]);
   if(articles.error || shorts.error || settings.error) throw new Error('Gagal memuat ruang redaksi.');
-   return { articles:articles.data.map(a=>({...a,body_rich:readRichDocument(a.body_rich)})), shorts:shorts.data, settings:parseSettings(settings.data.data) };
+  return { role, userId: context.userId, articles:articles.data.map(a=>({...a,body_rich:readRichDocument(a.body_rich)})), shorts:shorts.data ?? [], settings:parseSettings(settings.data.data) };
 });
 export const saveArticle = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((input:unknown)=>articleSchema.parse(input)).handler(async ({data,context})=>{
+  const role = await editorRole(context.supabase, context.userId); if (!role) throw new Error('Akses hanya untuk tim redaksi.');
+  if (!canSetStatus(role, data.status)) throw new Error('Akses: hanya admin yang dapat menerbitkan atau menolak artikel.');
+  const row = {...data, body_rich:data.body_rich as Json, updated_at:new Date().toISOString()};
+  if (role === 'writer') {
+    const existing = await context.supabase.from('articles').select('author_id,status').eq('slug',data.slug).maybeSingle();
+    if (existing.data && (existing.data.author_id !== context.userId || existing.data.status === 'published')) throw new Error('Akses: artikel ini tidak dapat kamu ubah.');
+    const {error} = await context.supabase.from('articles').upsert({...row, author_id:context.userId}); if(error) throw new Error('Artikel gagal disimpan.'); return {ok:true};
+  }
+  const {error}=await context.supabase.from('articles').upsert(row); if(error) throw new Error('Artikel gagal disimpan.'); return {ok:true};
+});
+export const reviewArticle = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((input:unknown)=>z.object({slug:z.string().min(1),decision:z.enum(['approve','reject']),note:z.string().max(1000).default('')}).parse(input)).handler(async ({data,context})=>{
   const {data:allowed}=await context.supabase.rpc('has_role',{_user_id:context.userId,_role:'admin'}); assertAdmin(allowed===true);
-  const {error}=await context.supabase.from('articles').upsert({...data,body_rich:data.body_rich as Json}); if(error) throw new Error('Artikel gagal disimpan.'); return {ok:true};
+  const {error}=await context.supabase.from('articles').update({status:data.decision==='approve'?'published':'rejected',review_note:data.decision==='approve'?'':data.note,updated_at:new Date().toISOString()}).eq('slug',data.slug); if(error) throw new Error('Keputusan gagal disimpan.'); return {ok:true};
 });
 export const saveShort = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((input:unknown)=>shortSchema.parse(input)).handler(async ({data,context})=>{
   const {data:allowed}=await context.supabase.rpc('has_role',{_user_id:context.userId,_role:'admin'}); assertAdmin(allowed===true);
@@ -40,9 +58,9 @@ export const saveSettings = createServerFn({method:'POST'}).middleware([requireS
   const {error}=await context.supabase.from('site_settings').update({data:data as unknown as NonNullable<Json>}).eq('id',1); if(error) throw new Error('Pengaturan gagal disimpan.'); return {ok:true};
 });
 export const deleteContent = createServerFn({method:'POST'}).middleware([requireSupabaseAuth]).inputValidator((input:unknown)=>z.object({table:z.enum(['articles','shorts']),id:z.string().min(1)}).parse(input)).handler(async ({data,context})=>{
- const {data:allowed}=await context.supabase.rpc('has_role',{_user_id:context.userId,_role:'admin'}); assertAdmin(allowed===true);
+ const role=await editorRole(context.supabase,context.userId); if(!role || (role==='writer' && data.table!=='articles')) throw new Error('Akses hanya untuk admin.');
  const result = data.table === 'articles'
-   ? await context.supabase.from('articles').delete().eq('slug',data.id)
+   ? await context.supabase.from('articles').delete({count:'exact'}).eq('slug',data.id)
    : await context.supabase.from('shorts').delete().eq('id',data.id);
- if(result.error) throw new Error('Konten gagal dihapus.'); return {ok:true};
+ if(result.error || result.count===0) throw new Error('Konten gagal dihapus.'); return {ok:true};
 });

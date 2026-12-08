@@ -16,3 +16,6 @@
 - [x] Komentar pembaca, hapus langsung di artikel oleh admin, dan riwayat komentar di redaksi.
 - [x] WhatsApp partner dapat diubah di admin, serta tombol tutup iklan.
 - [x] Uji penulisan, unggahan, komentar dan izin, kontak serta tampilan ponsel menggunakan akun sementara.
+
+## Penulis & persetujuan
+- [ ] Peran penulis, persetujuan admin, pratinjau artikel, form editor modern, kelola tim via email.
