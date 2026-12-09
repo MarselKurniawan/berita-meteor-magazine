@@ -87,6 +87,8 @@
   --campaign: oklch(0.25 0.02 25);
   --campaign-foreground: oklch(0.99 0 0);
   --campaign-accent: oklch(0.78 0.16 85);
+  --campaign-forest: oklch(0.36 0.08 158);
+  --campaign-gold: oklch(0.87 0.14 88);
   --background: oklch(0.99 0.004 80);
   --foreground: oklch(0.17 0.01 30);
   --card: oklch(1 0 0);
@@ -123,6 +125,8 @@
 }
 
 .dark {
+  --campaign-forest: oklch(0.36 0.08 158);
+  --campaign-gold: oklch(0.87 0.14 88);
   --cover-scrim: oklch(0.13 0 0);
   --cover-foreground: oklch(0.99 0 0);
   --campaign: oklch(0.25 0.02 25);
@@ -193,6 +197,15 @@
 .ad-campaign { background-color: var(--campaign); background-image: repeating-linear-gradient(135deg, transparent 0, transparent 32px, color-mix(in oklch, var(--campaign-foreground) 5%, transparent) 32px, color-mix(in oklch, var(--campaign-foreground) 5%, transparent) 33px); }
 
 .upload-progress { appearance: none; overflow: hidden; border-radius: var(--radius); background: var(--muted); }
+.campaign-meteor { --campaign-background: var(--primary); --campaign-text: var(--primary-foreground); }
+.campaign-ink { --campaign-background: var(--campaign); --campaign-text: var(--campaign-foreground); }
+.campaign-light { --campaign-background: var(--secondary); --campaign-text: var(--secondary-foreground); }
+.campaign-forest { --campaign-background: var(--campaign-forest); --campaign-text: var(--campaign-foreground); }
+.campaign-gold { --campaign-background: var(--campaign-gold); --campaign-text: var(--campaign); }
+.campaign-creative, .campaign-swatch { background-color: var(--campaign-background); color: var(--campaign-text); }
+.campaign-swatch:hover { background-color: var(--campaign-background); color: var(--campaign-text); }
+.campaign-image { opacity: var(--campaign-image-opacity, 0.25); }
+.campaign-solid { background-color: var(--campaign-text); color: var(--campaign-background); }
 .upload-progress::-webkit-progress-bar { background: var(--muted); }
 .upload-progress::-webkit-progress-value { background: var(--primary); }
 .upload-progress::-moz-progress-bar { background: var(--primary); }

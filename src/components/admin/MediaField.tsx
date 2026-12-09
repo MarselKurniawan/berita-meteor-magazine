@@ -4,6 +4,7 @@ import { Input } from '@/components/ui/input';
 import { Button } from '@/components/ui/button';
 import { supabase } from '@/integrations/supabase/client';
 import { uploadEditorialMedia } from '@/lib/upload-media';
+import { assetUrl } from '@/lib/media-url';
 export function MediaField({label,value,onChange,video=false,onBusyChange}:{label:string;value:string;onChange:(value:string)=>void;video?:boolean;onBusyChange?:(busy:boolean)=>void}) {
  const input=useRef<HTMLInputElement>(null);
  const [busy,setBusy]=useState(false);const [error,setError]=useState('');const [progress,setProgress]=useState(0);
@@ -11,7 +12,7 @@ export function MediaField({label,value,onChange,video=false,onBusyChange}:{labe
  useEffect(()=>{
    let active=true;setPreview('');setPreviewError(false);
    if(!value)return;
-   if(!value.startsWith('media:')){if(value.startsWith('https://')||value.startsWith('/__l5e/'))setPreview(value);return;}
+   if(!value.startsWith('media:')){if(value.startsWith('https://')||value.startsWith('/__l5e/')||value.startsWith('__l5e/'))setPreview(assetUrl(value));return;}
    supabase.storage.from('editorial-media').createSignedUrl(value.slice(6),3600).then(({data,error})=>{if(active){setPreview(data?.signedUrl??'');setPreviewError(!!error);}});
    return()=>{active=false;};
  },[value]);

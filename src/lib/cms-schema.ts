@@ -2,7 +2,8 @@ import { z } from 'zod';
 import { adSchema, adPlacements } from './ad-config';
 import { richDocumentSchema } from './rich-text';
 import { partnerPhoneSchema,DEFAULT_PARTNER_PHONE } from './partner';
-export const mediaUrl = z.string().refine(v => !v || v.startsWith('media:') || v.startsWith('/__l5e/') || /^https:\/\//.test(v), 'Gunakan URL HTTPS atau unggah media.');
+import { assetUrl } from './media-url';
+export const mediaUrl = z.string().refine(v => !v || v.startsWith('media:') || v.startsWith('/__l5e/') || v.startsWith('__l5e/') || /^https:\/\//.test(v), 'Gunakan URL HTTPS atau unggah media.').transform(assetUrl);
 export const linkUrl = z.string().refine(v => /^https:\/\//.test(v) || /^mailto:[^\s]+$/.test(v), 'Gunakan tautan HTTPS atau email.');
 export const articleStatus = z.enum(['draft','pending','rejected','published']);
 export type ArticleStatus = z.infer<typeof articleStatus>;
@@ -18,7 +19,7 @@ export const settingsSchema = z.object({ siteName: z.string().min(1), seoTitle: 
 export function parseSettings(input: unknown) {
  const settings = settingsSchema.parse(input);
  const raw = z.object({ adCampaigns: z.unknown().optional() }).parse(input);
- if (raw.adCampaigns === undefined) settings.adCampaigns = adPlacements.map(p => ({ ...settings.ads, id: `initial-${p.id}`, placement: p.id, template: 'editorial', fit: 'cover',usePartnerContact:settings.ads.cta.toLowerCase()==='jadi partner' }));
+ if (raw.adCampaigns === undefined) settings.adCampaigns = adPlacements.map(p => adSchema.parse({ ...settings.ads, id: `initial-${p.id}`, placement: p.id, template: 'editorial', fit: 'cover',usePartnerContact:settings.ads.cta.toLowerCase()==='jadi partner' }));
  return settings;
 }
 export type SiteSettings = z.infer<typeof settingsSchema>;

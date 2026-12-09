@@ -40,3 +40,6 @@ use the editor.
 - Comments accept public plain-text submissions only on published articles; server-validated admins soft-delete on the article and retain a private paginated history.
 - Editorial uploads use the native Storage API with per-upload XMLHttpRequest progress; the generated auth client supplies the session and is never modified.
 - Partner-contact campaigns resolve their CTA from the editable site phone setting; regular campaigns retain their own destinations.
+- Resolve Lovable asset paths through a shared URL helper without rewriting immutable asset pointers; external hosting must load the same media.
+- New editorial accounts are invited by a server-validated admin; public signup is disabled to keep account creation controlled.
+- Advertising customization uses validated semantic palettes and sandboxed HTTPS embeds, never raw script or HTML in the page, to isolate third-party content.

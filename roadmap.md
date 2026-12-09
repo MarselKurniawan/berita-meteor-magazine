@@ -19,3 +19,8 @@
 
 ## Penulis & persetujuan
 - [ ] Peran penulis, persetujuan admin, pratinjau artikel, form editor modern, kelola tim via email.
+
+## Aset, akses, dan iklan
+- [ ] Semua path aset Lovable memakai domain absolut yang diminta.
+- [ ] Login email saja, pendaftaran publik ditutup, admin mengundang penulis.
+- [ ] Kustomisasi setiap iklan dan verifikasi penyimpanan serta tampilan.

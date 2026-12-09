@@ -1,7 +1,7 @@
 import { Link, useNavigate } from "@tanstack/react-router";
 import { useState } from "react";
 import { Menu, Search, X, PlaySquare } from "lucide-react";
-import logo from "@/assets/berita-meteor-logo.png.asset.json";
+import { logo } from '@/lib/site-assets';
 import { categories } from "@/lib/news";
 import { useBrandSocials } from "./SocialIcons";
 

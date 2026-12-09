@@ -6,6 +6,7 @@ import { requireSupabaseAuth } from '@/integrations/supabase/auth-middleware';
 import { articleSchema, shortSchema, settingsSchema, parseSettings, assertAdmin, canSetStatus, type EditorRole } from './cms-schema';
 import type { Article, Short } from './news';
 import { readRichDocument } from './rich-text';
+import { assetUrl } from './media-url';
 
 export const getPublicContent = createServerFn({ method: 'GET' }).handler(async () => {
   const url = process.env['SUPABASE_URL']; const key = process.env['SUPABASE_PUBLISHABLE_KEY'];
@@ -14,7 +15,7 @@ export const getPublicContent = createServerFn({ method: 'GET' }).handler(async 
   const [news, videos, config] = await Promise.all([client.from('articles').select('*').eq('status','published').order('published_at',{ascending:false}).limit(500), client.from('shorts').select('*').eq('status','published').order('created_at',{ascending:false}).limit(100), client.from('site_settings').select('data').eq('id',1).single()]);
   if (news.error || videos.error || config.error) throw new Error('Konten belum dapat dimuat.');
    const settings = parseSettings(config.data.data);
-  const resolve = async (value: string) => { if (!value.startsWith('media:')) return value; const { data, error } = await client.storage.from('editorial-media').createSignedUrl(value.slice(6),3600); if (error) return ''; return data.signedUrl; };
+  const resolve = async (value: string) => { if (!value.startsWith('media:')) return assetUrl(value); const { data, error } = await client.storage.from('editorial-media').createSignedUrl(value.slice(6),3600); if (error) return ''; return data.signedUrl; };
    const articles: Article[] = await Promise.all(news.data.map(async a => ({ ...a, body_rich:readRichDocument(a.body_rich), image: await resolve(a.image), cover_video: await resolve(a.cover_video), readMin: a.read_min, date: new Date(a.published_at).toLocaleDateString('id-ID',{day:'numeric',month:'long',year:'numeric',timeZone:'Asia/Jakarta'}) })));
   const shorts: Short[] = await Promise.all(videos.data.map(async s => ({...s,src:await resolve(s.src),poster:await resolve(s.poster),likes:0,comments:[]})));
   settings.ads.image = await resolve(settings.ads.image);

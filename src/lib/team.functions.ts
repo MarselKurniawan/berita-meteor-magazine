@@ -19,12 +19,18 @@ export const addWriter = createServerFn({ method: 'POST' }).middleware([requireS
   const { data: allowed } = await context.supabase.rpc('has_role', { _user_id: context.userId, _role: 'admin' }); assertAdmin(allowed === true);
   const { supabaseAdmin } = await import('@/integrations/supabase/client.server');
   const users = await supabaseAdmin.auth.admin.listUsers({ perPage: 1000 });
-  const user = users.data?.users.find(u => (u.email ?? '').toLowerCase() === data.email.toLowerCase());
-  if (!user) return { ok: false as const, error: 'Akun dengan email ini belum terdaftar. Minta penulis mendaftar dulu di halaman masuk redaksi.' };
-  if (!user.email_confirmed_at) return { ok: false as const, error: 'Akun ini belum mengonfirmasi email.' };
+  if (users.error) throw new Error('Daftar akun gagal diperiksa.');
+  let user = users.data.users.find(u => (u.email ?? '').toLowerCase() === data.email.toLowerCase());
+  let invited = false;
+  if (!user) {
+    const invitation = await supabaseAdmin.auth.admin.inviteUserByEmail(data.email, { redirectTo: 'https://meteor-briefs-and-reels.lovable.app/reset-password?invitation=1' });
+    if (invitation.error || !invitation.data.user) return { ok: false as const, error: 'Undangan gagal dikirim. Periksa email dan coba kembali.' };
+    user = invitation.data.user;
+    invited = true;
+  }
   const { error } = await context.supabase.from('user_roles').upsert({ user_id: user.id, role: 'writer' }, { onConflict: 'user_id,role', ignoreDuplicates: true });
   if (error) throw new Error('Penulis gagal ditambahkan.');
-  return { ok: true as const };
+  return { ok: true as const, invited };
 });
 export const removeWriter = createServerFn({ method: 'POST' }).middleware([requireSupabaseAuth]).inputValidator((input: unknown) => z.object({ userId: z.uuid() }).parse(input)).handler(async ({ data, context }) => {
   const { data: allowed } = await context.supabase.rpc('has_role', { _user_id: context.userId, _role: 'admin' }); assertAdmin(allowed === true);

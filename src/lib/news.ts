@@ -4,6 +4,7 @@ import jalan from "@/assets/jalan.jpg.asset.json";
 import bola from "@/assets/bola.jpg.asset.json";
 import kuliner from "@/assets/kuliner.jpg.asset.json";
 import type { RichNode } from './rich-text';
+import { assetUrl } from './media-url';
 
 export const categories = [
   { slug: "berita", name: "Berita" },
@@ -32,7 +33,7 @@ export type Article = {
   body: string[];
 };
 
-const img = { sekolah: sekolah.url, gereja: gereja.url, jalan: jalan.url, bola: bola.url, kuliner: kuliner.url };
+const img = { sekolah: assetUrl(sekolah.url), gereja: assetUrl(gereja.url), jalan: assetUrl(jalan.url), bola: assetUrl(bola.url), kuliner: assetUrl(kuliner.url) };
 
 const lorem = (topic: string) => [
   `Sorotan publik terhadap ${topic} terus menguat dalam beberapa pekan terakhir. Warga dan sejumlah pemerhati kebijakan meminta adanya keterbukaan informasi dari pihak terkait.`,

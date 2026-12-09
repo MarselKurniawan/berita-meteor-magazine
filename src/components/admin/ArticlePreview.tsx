@@ -4,10 +4,11 @@ import { RichArticle } from '@/components/site/RichArticle';
 import { supabase } from '@/integrations/supabase/client';
 import { catName } from '@/lib/news';
 import type { EditorialArticle } from '@/lib/cms-schema';
+import { assetUrl } from '@/lib/media-url';
 
 function useMediaUrl(value:string){
  const [url,setUrl]=useState('');
- useEffect(()=>{let active=true;setUrl('');if(!value)return;if(!value.startsWith('media:')){setUrl(value);return;}
+ useEffect(()=>{let active=true;setUrl('');if(!value)return;if(!value.startsWith('media:')){setUrl(assetUrl(value));return;}
   supabase.storage.from('editorial-media').createSignedUrl(value.slice(6),3600).then(({data})=>{if(active)setUrl(data?.signedUrl??'');});return()=>{active=false;};},[value]);
  return url;
 }

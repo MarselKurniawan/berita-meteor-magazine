@@ -1,7 +1,7 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
 import { useEffect, useRef, useState } from "react";
 import { Heart, MessageCircle, Share2, ArrowLeft, Volume2, VolumeX, Send, X } from "lucide-react";
-import logo from "@/assets/berita-meteor-logo.png.asset.json";
+import { logo } from '@/lib/site-assets';
 import { type Short } from "@/lib/news";
 import { publicContentQuery, useSiteContent } from "@/lib/cms";
 import { pageMeta } from "@/lib/seo";

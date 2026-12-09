@@ -1,17 +1,46 @@
 import { createFileRoute, Link, useNavigate } from '@tanstack/react-router';
 import { useEffect, useState } from 'react';
 import { LockKeyhole, ArrowLeft, Mail } from 'lucide-react';
-import { LovableMark } from '@lovable.dev/cloud-auth-js/react';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { supabase } from '@/integrations/supabase/client';
-import { lovable } from '@/integrations/lovable';
 import { useAuth } from '@/lib/auth';
 import { pageMeta } from '@/lib/seo';
-import logo from '@/assets/berita-meteor-logo.png.asset.json';
-export const Route=createFileRoute('/auth')({head:()=>({...pageMeta('Masuk Redaksi — Berita Meteor','Akses ruang redaksi Berita Meteor.','/auth'),meta:[...pageMeta('Masuk Redaksi — Berita Meteor','Akses ruang redaksi Berita Meteor.','/auth').meta,{name:'robots',content:'noindex,nofollow'}]}),component:AuthPage});
-function AuthPage(){const navigate=useNavigate();const {user}=useAuth();const [mode,setMode]=useState<'login'|'signup'|'forgot'>('login');const [email,setEmail]=useState('');const [password,setPassword]=useState('');const [busy,setBusy]=useState(false);const [message,setMessage]=useState('');const [error,setError]=useState('');
- useEffect(()=>{if(user)navigate({to:'/admin',replace:true});},[user,navigate]);
- const oauth=async(provider:'google'|'lovable')=>{setError('');const result=await lovable.auth.signInWithOAuth(provider,{redirect_uri:window.location.origin+'/auth'});if(result.error)setError('Gagal masuk. Silakan coba kembali.');else if(!result.redirected)navigate({to:'/admin'});};
- return <main className="grid min-h-dvh place-items-center bg-background px-5 py-12"><div className="w-full max-w-md"><Link to="/" className="mb-10 inline-flex items-center gap-2 text-sm text-muted-foreground"><ArrowLeft className="size-4"/>Kembali ke berita</Link><img src={logo.url} alt="Berita Meteor" className="mb-8 h-14"/><div className="mb-5 inline-flex size-12 items-center justify-center rounded-md bg-accent text-primary"><LockKeyhole/></div><h1 className="text-3xl font-bold">{mode==='forgot'?'Lupa kata sandi':mode==='signup'?'Daftar akun redaksi':'Selamat datang, Redaksi.'}</h1><p className="mt-2 text-sm text-muted-foreground">Ruang redaksi Berita Meteor</p><form className="mt-7 space-y-5" onSubmit={async e=>{e.preventDefault();setBusy(true);setError('');setMessage('');try{if(mode==='forgot'){const {error}=await supabase.auth.resetPasswordForEmail(email,{redirectTo:window.location.origin+'/reset-password'});if(error)throw error;setMessage('Tautan penggantian kata sandi dikirim ke emailmu.');}else if(mode==='signup'){const {error}=await supabase.auth.signUp({email,password,options:{emailRedirectTo:window.location.origin+'/auth'}});if(error)throw error;setMessage('Periksa emailmu dan konfirmasi akun sebelum masuk.');}else{const {error}=await supabase.auth.signInWithPassword({email,password});if(error)throw error;await navigate({to:'/admin'});}}catch{setError('Tidak berhasil. Periksa email dan kata sandi, lalu coba kembali.');}finally{setBusy(false);}}}><label className="block text-sm font-medium">Email<Input type="email" required value={email} autoComplete="email" onChange={e=>setEmail(e.target.value)} className="mt-2"/></label>{mode!=='forgot'&&<label className="block text-sm font-medium">Kata sandi<Input type="password" required minLength={8} value={password} autoComplete={mode==='login'?'current-password':'new-password'} onChange={e=>setPassword(e.target.value)} className="mt-2"/></label>}{error&&<p role="alert" className="text-sm text-destructive">{error}</p>}{message&&<p role="status" className="text-sm text-primary">{message}</p>}<Button className="w-full" disabled={busy}><Mail/>{busy?'Mohon tunggu…':mode==='forgot'?'Kirim tautan':mode==='signup'?'Daftar':'Masuk redaksi'}</Button></form>{mode==='login'&&<><Button variant="link" className="mt-2 px-0" onClick={()=>{setMode('forgot');setError('');setMessage('');}}>Lupa kata sandi?</Button><div className="my-6 border-t border-border"/><div className="space-y-3"><Button variant="outline" className="w-full" onClick={()=>oauth('google')}><svg aria-hidden="true" viewBox="0 0 24 24"><path fill="#4285F4" d="M23.49 12.27c0-.79-.07-1.54-.19-2.27H12v4.51h6.47c-.29 1.48-1.14 2.73-2.4 3.58v3h3.86c2.26-2.09 3.56-5.17 3.56-8.82z"/><path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.86-3c-1.08.72-2.45 1.16-4.07 1.16-3.13 0-5.78-2.11-6.73-4.96H1.29v3.09C3.26 21.3 7.31 24 12 24z"/><path fill="#FBBC05" d="M5.27 14.29c-.25-.72-.38-1.49-.38-2.29s.14-1.57.38-2.29V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.98-3.09z"/><path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.98 3.09c.95-2.85 3.6-4.96 6.73-4.96z"/></svg>Lanjutkan dengan Google</Button><Button variant="outline" className="w-full" onClick={()=>oauth('lovable')}><LovableMark/>Lanjutkan dengan Lovable</Button></div></>}<Button variant="link" className="mt-4 px-0" onClick={()=>{setMode(mode==='login'?'signup':'login');setError('');setMessage('');}}>{mode==='login'?'Belum punya akun? Daftar':'Kembali masuk'}</Button></div></main>;
+import { logo } from '@/lib/site-assets';
+export const Route = createFileRoute('/auth')({ head: () => ({ ...pageMeta('Masuk Redaksi — Berita Meteor', 'Akses ruang redaksi Berita Meteor.', '/auth'), meta: [...pageMeta('Masuk Redaksi — Berita Meteor', 'Akses ruang redaksi Berita Meteor.', '/auth').meta, { name: 'robots', content: 'noindex,nofollow' }] }), component: AuthPage });
+function AuthPage() {
+  const navigate = useNavigate(); const { user } = useAuth();
+  const [mode, setMode] = useState<'login' | 'forgot'>('login');
+  const [email, setEmail] = useState(''); const [password, setPassword] = useState('');
+  const [busy, setBusy] = useState(false); const [message, setMessage] = useState(''); const [error, setError] = useState('');
+  useEffect(() => { if (user) navigate({ to: '/admin', replace: true }); }, [user, navigate]);
+  const changeMode = (next: 'login' | 'forgot') => { setMode(next); setError(''); setMessage(''); };
+  return <main className="grid min-h-dvh place-items-center bg-background px-5 py-12"><div className="w-full max-w-md">
+    <Link to="/" className="mb-10 inline-flex items-center gap-2 text-sm text-muted-foreground"><ArrowLeft className="size-4" />Kembali ke berita</Link>
+    <img src={logo.url} alt="Berita Meteor" className="mb-8 h-14" />
+    <div className="mb-5 inline-flex size-12 items-center justify-center rounded-md bg-accent text-primary"><LockKeyhole /></div>
+    <h1 className="text-3xl font-bold">{mode === 'forgot' ? 'Lupa kata sandi' : 'Selamat datang, Redaksi.'}</h1>
+    <p className="mt-2 text-sm text-muted-foreground">Ruang redaksi Berita Meteor</p>
+    <form className="mt-7 space-y-5" onSubmit={async e => {
+      e.preventDefault(); setBusy(true); setError(''); setMessage('');
+      try {
+        if (mode === 'forgot') {
+          const result = await supabase.auth.resetPasswordForEmail(email, { redirectTo: window.location.origin + '/reset-password' });
+          if (result.error) throw result.error;
+          setMessage('Jika email terdaftar, tautan penggantian kata sandi akan dikirim.');
+        } else {
+          const result = await supabase.auth.signInWithPassword({ email, password });
+          if (result.error) throw result.error;
+          await navigate({ to: '/admin' });
+        }
+      } catch { setError('Tidak berhasil. Periksa email dan kata sandi, lalu coba kembali.'); }
+      finally { setBusy(false); }
+    }}>
+      <label className="block text-sm font-medium">Email<Input type="email" required value={email} autoComplete="email" onChange={e => setEmail(e.target.value)} className="mt-2" /></label>
+      {mode === 'login' && <label className="block text-sm font-medium">Kata sandi<Input type="password" required minLength={8} value={password} autoComplete="current-password" onChange={e => setPassword(e.target.value)} className="mt-2" /></label>}
+      {error && <p role="alert" className="text-sm text-destructive">{error}</p>}{message && <p role="status" className="text-sm text-primary">{message}</p>}
+      <Button className="w-full" disabled={busy}><Mail />{busy ? 'Mohon tunggu…' : mode === 'forgot' ? 'Kirim tautan' : 'Masuk redaksi'}</Button>
+    </form>
+    <Button variant="link" className="mt-2 px-0" onClick={() => changeMode(mode === 'login' ? 'forgot' : 'login')}>{mode === 'login' ? 'Lupa kata sandi?' : 'Kembali masuk'}</Button>
+  </div></main>;
 }
